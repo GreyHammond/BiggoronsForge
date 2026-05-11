@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biggoron's Forge — Hammond Digital Studios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --coal:    #100e0b;
+      --iron:    #1c1914;
+      --slate:   #2b2620;
+      --rust:    #3d2e1e;
+      --ember:   #c44d10;
+      --gold:    #d4920a;
+      --bright:  #f0b030;
+      --cream:   #ede0c8;
+      --muted:   #a09078;
+      --glow:    rgba(212, 146, 10, 0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--coal);
+      color: var(--cream);
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── Ember canvas ────────────────────────────────── */
+    #embers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout ──────────────────────────────────────── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* ── Hero ────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 80px 32px 60px;
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0; right: 0;
+      height: 180px;
+      background: linear-gradient(to bottom, transparent, var(--coal));
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .forge-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -55%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(ellipse at center,
+        rgba(196, 77, 16, 0.22) 0%,
+        rgba(212, 146, 10, 0.10) 40%,
+        transparent 70%);
+      pointer-events: none;
+      animation: pulseGlow 4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: translate(-50%, -55%) scale(1); }
+      50% { opacity: 0.7; transform: translate(-50%, -55%) scale(1.08); }
+    }
+
+    .studio-tag {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.2s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -0.01em;
+      background: linear-gradient(160deg, var(--bright) 0%, var(--gold) 45%, var(--ember) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      margin-bottom: 8px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.4s forwards;
+    }
+
+    .hero-apostrophe { /* included in title text */ }
+
+    .hero-subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(13px, 2vw, 17px);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 36px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.6s forwards;
+    }
+
+    .hero-desc {
+      max-width: 560px;
+      font-size: 19px;
+      font-weight: 300;
+      color: var(--cream);
+      text-align: center;
+      margin: 0 auto 52px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.8s forwards;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 1.0s forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Buttons ─────────────────────────────────────── */
+    .btn {
+      display: inline-block;
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 14px 32px;
+      border-radius: 2px;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--ember), var(--gold));
+      color: var(--coal);
+      border: none;
+      box-shadow: 0 0 24px rgba(196, 77, 16, 0.5), 0 2px 8px rgba(0,0,0,0.5);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 36px rgba(212, 146, 10, 0.65), 0 4px 16px rgba(0,0,0,0.5);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid rgba(212, 146, 10, 0.35);
+    }
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--bright);
+      box-shadow: 0 0 16px rgba(212, 146, 10, 0.2);
+    }
+
+    /* ── Divider ─────────────────────────────────────── */
+    .divider {
+      width: 80px;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      margin: 0 auto 64px;
+    }
+
+    /* ── Section headings ────────────────────────────── */
+    .section {
+      padding: 80px 0;
+    }
+
+    .section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--ember);
+      text-align: center;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 600;
+      text-align: center;
+      color: var(--cream);
+      margin-bottom: 56px;
+      line-height: 1.2;
+    }
+
+    /* ── Feature cards ───────────────────────────────── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--iron);
+      border: 1px solid rgba(212, 146, 10, 0.12);
+      border-radius: 4px;
+      padding: 36px 32px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--ember), var(--gold));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(212, 146, 10, 0.35);
+      box-shadow: 0 0 32px rgba(212, 146, 10, 0.08), 0 8px 24px rgba(0,0,0,0.4);
+      transform: translateY(-3px);
+    }
+
+    .card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .card-icon {
+      font-size: 32px;
+      margin-bottom: 18px;
+      display: block;
+      filter: drop-shadow(0 0 8px rgba(212, 146, 10, 0.4));
+    }
+
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--bright);
+      margin-bottom: 12px;
+    }
+
+    .card-body {
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ── Feature list ────────────────────────────────── */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px 64px;
+    }
+
+    @media (max-width: 640px) {
+      .feat-grid { grid-template-columns: 1fr; }
+    }
+
+    .feat-group-title {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feat-group-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(212, 146, 10, 0.2);
+    }
+
+    .feat-list {
+      list-style: none;
+    }
+
+    .feat-list li {
+      font-size: 15px;
+      color: var(--cream);
+      padding: 5px 0;
+      padding-left: 18px;
+      position: relative;
+      opacity: 0.85;
+    }
+
+    .feat-list li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: var(--ember);
+      font-weight: 600;
+    }
+
+    /* ── Requirements table ──────────────────────────── */
+    .req-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 16px;
+    }
+
+    .req-table th {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-align: left;
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(212, 146, 10, 0.25);
+    }
+
+    .req-table td {
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      color: var(--cream);
+    }
+
+    .req-table td:first-child {
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      color: var(--bright);
+      white-space: nowrap;
+    }
+
+    .req-table tr:last-child td { border-bottom: none; }
+
+    .req-table code {
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      background: var(--rust);
+      padding: 2px 8px;
+      border-radius: 2px;
+      color: var(--bright);
+    }
+
+    /* ── Install block ───────────────────────────────── */
+    .install-block {
+      background: var(--iron);
+      border: 1px solid rgba(212, 146, 10, 0.15);
+      border-radius: 4px;
+      padding: 28px 32px;
+      margin-top: 40px;
+    }
+
+    .install-block pre {
+      font-family: 'Courier New', monospace;
+      font-size: 15px;
+      color: var(--bright);
+      white-space: pre-wrap;
+    }
+
+    .install-block .comment {
+      color: var(--muted);
+    }
+
+    /* ── Footer ──────────────────────────────────────── */
+    footer {
+      border-top: 1px solid rgba(212, 146, 10, 0.12);
+      padding: 48px 32px;
+      text-align: center;
+    }
+
+    .footer-logo {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--bright), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .footer-sub {
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .footer-links a {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--gold); }
+
+    .footer-copy {
+      font-size: 13px;
+      color: rgba(160, 144, 120, 0.5);
+    }
+
+    /* ── Scroll-reveal ───────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media (max-width: 600px) {
+      .wrapper { padding: 0 20px; }
+      .cards { grid-template-columns: 1fr; }
+      .hero-actions { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="embers"></canvas>
+
+<!-- ═══════════════════════════════════ HERO -->
+<section class="hero">
+  <div class="forge-glow"></div>
+  <div class="wrapper" style="position:relative;z-index:3">
+    <span class="studio-tag">Hammond Digital Studios</span>
+    <h1 class="hero-title">Biggoron's Forge</h1>
+    <p class="hero-subtitle">Dungeons of Infinity Toolkit</p>
+    <p class="hero-desc">
+      A Windows toolkit for <em>Dungeons of Infinity</em> — live memory trainer,
+      save-file editor, and backup manager in a single tabbed interface.
+    </p>
+    <div class="hero-actions">
+      <a href="../../releases/latest" class="btn btn-primary">Download v1.0</a>
+      <a href="../../releases" class="btn btn-ghost">All Releases</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ TOOLS -->
+<section class="section">
+  <div class="wrapper">
+    <div class="divider"></div>
+    <span class="section-label reveal">What's Inside</span>
+    <h2 class="section-title reveal">Three Tools, One Forge</h2>
+    <div class="cards">
+      <div class="card reveal reveal-delay-1">
+        <span class="card-icon">🔨</span>
+        <h3 class="card-title">Forge Tools</h3>
+        <p class="card-body">
+          Attach to the running game process and take full control. Scan memory,
+          lock values, toggle infinite HP, Rupees, Magic, and Curse Immunity —
+          all in real time with configurable hotkeys.
+        </p>
+      </div>
+      <div class="card reveal reveal-delay-2">
+        <span class="card-icon">📝</span>
+        <h3 class="card-title">Save Editor</h3>
+        <p class="card-body">
+          Decode and edit the game's compressed save blob without launching the game.
+          Modify profile name, lifetime stats, and the full SaveData JSON tree
+          through a dynamic widget interface.
+        </p>
+      </div>
+      <div class="card reveal reveal-delay-3">
+        <span class="card-icon">💾</span>
+        <h3 class="card-title">Save Manager</h3>
+        <p class="card-body">
+          Named backup slots, one-click restore with automatic safety copies,
+          and optional timed auto-backup that only triggers when your save file
+          actually changes.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ FEATURES -->
+<section class="section" style="background: var(--iron); padding: 80px 0;">
+  <div class="wrapper">
+    <span class="section-label reveal">Capabilities</span>
+    <h2 class="section-title reveal">Feature Breakdown</h2>
+    <div class="feat-grid">
+
+      <div class="reveal">
+        <p class="feat-group-title">Forge Tools — Trainer</p>
+        <ul class="feat-list">
+          <li>Attach / detach from game process</li>
+          <li>Memory scanner — double &amp; int32 types</li>
+          <li>First scan and next scan filtering</li>
+          <li>Named address slots with lock / unlock</li>
+          <li>Infinite HP, Rupees, Magic polling</li>
+          <li>Curse Immunity toggle</li>
+          <li>Equipment max-tier upgrader</li>
+          <li>Global hotkeys via pynput</li>
+        </ul>
+      </div>
+
+      <div class="reveal reveal-delay-1">
+        <p class="feat-group-title">Forge Tools — Utilities</p>
+        <ul class="feat-list">
+          <li>Lighting override (options.ini)</li>
+          <li>Game folder auto-detection &amp; browse</li>
+          <li>Seed Viewer — reads DungeonSeq &amp; Index</li>
+          <li>One-click DungeonSeq clipboard copy</li>
+          <li>Gem combo reference table</li>
+          <li>Verified &amp; community-reported combos</li>
+          <li>Hotkey config persistence (JSON)</li>
+        </ul>
+      </div>
+
+      <div class="reveal reveal-delay-2">
+        <p class="feat-group-title">Save Editor</p>
+        <ul class="feat-list">
+          <li>Parses INI-structured save file</li>
+          <li>Decodes zlib + Base64 UserData blob</li>
+          <li>Profile name &amp; stats editing</li>
+          <li>Dynamic SaveData JSON editor</li>
+          <li>Collapsible nested object frames</li>
+          <li>Float &amp; bool field validation</li>
+          <li>Auto-backup before every write</li>
+        </ul>
+      </div>
+
+      <div class="reveal reveal-delay-3">
+        <p class="feat-group-title">Save Manager</p>
+        <ul class="feat-list">
+          <li>Named manual backup slots</li>
+          <li>Restore with safety backup creation</li>
+          <li>Game-running detection &amp; warning</li>
+          <li>Individual backup deletion</li>
+          <li>Open Backup Folder in Explorer</li>
+          <li>Auto-backup on configurable interval</li>
+          <li>mtime-based change detection</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ REQUIREMENTS -->
+<section class="section">
+  <div class="wrapper">
+    <span class="section-label reveal">Setup</span>
+    <h2 class="section-title reveal">Requirements &amp; Installation</h2>
+
+    <div class="reveal">
+      <table class="req-table">
+        <thead>
+          <tr>
+            <th>Requirement</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Windows 10 / 11</td>
+            <td>Uses LOCALAPPDATA, tasklist, and Windows memory APIs</td>
+          </tr>
+          <tr>
+            <td>Python 3.9+</td>
+            <td>Standard library — tkinter, ctypes, configparser, struct, zlib</td>
+          </tr>
+          <tr>
+            <td>pymem</td>
+            <td>Required for the Forge Tools trainer tab. <code>pip install pymem</code></td>
+          </tr>
+          <tr>
+            <td>pynput</td>
+            <td>Optional — enables global hotkeys. <code>pip install pynput</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="install-block reveal">
+      <pre><span class="comment"># Install dependencies</span>
+pip install pymem pynput
+
+<span class="comment"># Clone and run</span>
+git clone https://github.com/hammond-digital-studios/biggorons-forge.git
+cd biggorons-forge
+python forge.py</pre>
+    </div>
+
+    <p style="margin-top: 28px; font-size: 15px; color: var(--muted); text-align: center;" class="reveal">
+      No installer required. All user data is stored under
+      <code style="font-family:monospace;font-size:14px;background:var(--rust);padding:2px 8px;border-radius:2px;color:var(--bright)">%LOCALAPPDATA%\Zelda\</code>
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ FOOTER -->
+<footer>
+  <div class="wrapper">
+    <p class="footer-logo">Biggoron's Forge</p>
+    <p class="footer-sub">Hammond Digital Studios</p>
+    <nav class="footer-links">
+      <a href="../../releases/latest">Download</a>
+      <a href="../../releases">Releases</a>
+      <a href="CHANGELOG.md">Changelog</a>
+      <a href="README.md">Readme</a>
+      <a href="../../issues">Issues</a>
+    </nav>
+    <p class="footer-copy">v1.0.0 &nbsp;·&nbsp; Hammond Digital Studios</p>
+  </div>
+</footer>
+
+<script>
+  /* ── Ember particle canvas ── */
+  (function () {
+    const canvas = document.getElementById('embers');
+    const ctx = canvas.getContext('2d');
+    let W, H, embers = [];
+
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    class Ember {
+      constructor() { this.reset(true); }
+      reset(init) {
+        this.x    = rand(0, W);
+        this.y    = init ? rand(0, H) : H + rand(5, 20);
+        this.r    = rand(0.8, 2.2);
+        this.vx   = rand(-0.3, 0.3);
+        this.vy   = rand(-0.6, -1.4);
+        this.life = rand(0.6, 1.0);
+        this.fade = rand(0.003, 0.008);
+        this.hue  = rand(18, 42);     /* orange–amber */
+      }
+      update() {
+        this.x    += this.vx + Math.sin(Date.now() * 0.0008 + this.y * 0.02) * 0.2;
+        this.y    += this.vy;
+        this.life -= this.fade;
+        if (this.life <= 0 || this.y < -10) this.reset(false);
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.life) * 0.7;
+        const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.r * 2.5);
+        g.addColorStop(0,   `hsl(${this.hue}, 100%, 80%)`);
+        g.addColorStop(0.4, `hsl(${this.hue}, 90%, 55%)`);
+        g.addColorStop(1,   'transparent');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < 70; i++) embers.push(new Ember());
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      embers.forEach(e => { e.update(); e.draw(); });
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+
+  /* ── Scroll-reveal ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
